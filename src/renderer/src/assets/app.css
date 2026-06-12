@@ -1,0 +1,44 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --bg-app: #1e2126;
+  --bg-panel: #25292f;
+  --bg-panel-raised: #2c3138;
+  --border: #383e47;
+  --text: #e4e7eb;
+  --text-dim: #9aa3af;
+  --accent: #4f8ef7;
+  --accent-hover: #6ba1f8;
+  --danger: #e5534b;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  font-family:
+    'Segoe UI',
+    system-ui,
+    -apple-system,
+    sans-serif;
+  font-size: 13px;
+  color: var(--text);
+  background: var(--bg-app);
+  user-select: none;
+}
+
+.app-shell {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
