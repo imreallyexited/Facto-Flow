@@ -3,7 +3,8 @@ import * as THREE from 'three'
 import { useThree } from '@react-three/fiber'
 import { useCursor } from '@react-three/drei'
 import type { ThreeEvent } from '@react-three/fiber'
-import type { SceneNode } from '@shared/document'
+import { nanoid } from 'nanoid'
+import type { Connection, SceneNode } from '@shared/document'
 import { useUiStore } from '../store/uiStore'
 import { useDocumentStore, pauseHistory, resumeHistory } from '../store/documentStore'
 import { ParametricMesh } from './ParametricMesh'
@@ -20,7 +21,9 @@ const ndc = new THREE.Vector2()
 const hit = new THREE.Vector3()
 
 export function NodeView({ node }: Props): React.JSX.Element {
-  const selected = useUiStore((s) => s.selectedIds.includes(node.id))
+  const selected = useUiStore(
+    (s) => s.selectedIds.includes(node.id) || s.connectFromId === node.id
+  )
   const is2d = useUiStore((s) => s.viewMode === '2d')
   const [hovered, setHovered] = useState(false)
   useCursor(hovered && useUiStore.getState().activeTool === 'select')
@@ -45,7 +48,30 @@ export function NodeView({ node }: Props): React.JSX.Element {
 
   const onPointerDown = (e: ThreeEvent<PointerEvent>): void => {
     const ui = useUiStore.getState()
-    if (ui.activeTool !== 'select' || e.button !== 0) return
+    if (import.meta.env.DEV) {
+      console.log('[NodeView] pointerdown', node.name, 'tool=', ui.activeTool, 'button=', e.button)
+    }
+    if (e.button !== 0) return
+
+    if (ui.activeTool === 'connect') {
+      e.stopPropagation()
+      if (!ui.connectFromId) {
+        ui.setConnectFromId(node.id)
+      } else if (ui.connectFromId !== node.id) {
+        const connection: Connection = {
+          id: nanoid(),
+          from: { nodeId: ui.connectFromId, side: 'auto' },
+          to: { nodeId: node.id, side: 'auto' }
+        }
+        useDocumentStore.getState().addConnection(connection)
+        ui.setConnectFromId(null)
+        ui.setActiveTool('select')
+        ui.setSelection([connection.id])
+      }
+      return
+    }
+
+    if (ui.activeTool !== 'select') return
     e.stopPropagation()
     ui.setSelection([node.id])
     if (node.locked) return

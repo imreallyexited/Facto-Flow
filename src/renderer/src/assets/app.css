@@ -279,6 +279,21 @@ button {
   accent-color: var(--accent);
 }
 
+.conn-route {
+  padding: 4px 0 8px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.conn-arrow {
+  color: var(--accent);
+}
+
+select.prop-input {
+  appearance: none;
+  cursor: pointer;
+}
+
 .prop-actions {
   display: flex;
   gap: 8px;

@@ -1,6 +1,8 @@
 import { Canvas } from '@react-three/fiber'
 import { Grid } from '@react-three/drei'
 import { CameraRig } from './CameraRig'
+import { ConnectDraftLayer } from './ConnectDraftLayer'
+import { ConnectionsLayer } from './ConnectionArrow'
 import { DimensionLayer } from './DimensionLayer'
 import { NodeView } from './NodeView'
 import { PolygonDraftLayer } from './PolygonDraftLayer'
@@ -53,7 +55,9 @@ export function Viewport(): React.JSX.Element {
       {nodes.map((node) => (
         <NodeView key={node.id} node={node} />
       ))}
+      <ConnectionsLayer />
       <PolygonDraftLayer />
+      <ConnectDraftLayer />
       <DimensionLayer />
     </Canvas>
   )

@@ -1,4 +1,4 @@
-import type { ExtrudedPolygonNode, ParametricNode, SceneNode } from '@shared/document'
+import type { Connection, ExtrudedPolygonNode, ParametricNode, SceneNode } from '@shared/document'
 import { useDocumentStore } from '../store/documentStore'
 import { useUiStore } from '../store/uiStore'
 import { deleteSelected, duplicateSelected } from '../store/actions'
@@ -139,10 +139,79 @@ function PolygonDims({ node }: { node: ExtrudedPolygonNode }): React.JSX.Element
   )
 }
 
+function ConnectionProperties({ connection }: { connection: Connection }): React.JSX.Element {
+  const doc = useDocumentStore.getState()
+  const fromName = useDocumentStore(
+    (s) => s.nodes.find((n) => n.id === connection.from.nodeId)?.name ?? '?'
+  )
+  const toName = useDocumentStore(
+    (s) => s.nodes.find((n) => n.id === connection.to.nodeId)?.name ?? '?'
+  )
+
+  return (
+    <>
+      <div className="prop-section">
+        <div className="panel-hint conn-route">
+          {fromName} <span className="conn-arrow">→</span> {toName}
+        </div>
+        <TextField
+          label="Label"
+          value={connection.label ?? ''}
+          onCommit={(label) => doc.updateConnection(connection.id, { label })}
+        />
+        <TextField
+          label="Info"
+          value={connection.sublabel ?? ''}
+          onCommit={(sublabel) => doc.updateConnection(connection.id, { sublabel })}
+        />
+        <ColorField
+          label="Color"
+          value={connection.color ?? '#475059'}
+          onCommit={(color) => doc.updateConnection(connection.id, { color })}
+        />
+        <label className="prop-row">
+          <span className="prop-label">Style</span>
+          <select
+            className="prop-input"
+            value={connection.style ?? 'solid'}
+            onChange={(e) =>
+              doc.updateConnection(connection.id, {
+                style: e.target.value as Connection['style']
+              })
+            }
+          >
+            <option value="solid">Solid</option>
+            <option value="dashed">Dashed</option>
+          </select>
+        </label>
+      </div>
+      <div className="prop-actions">
+        <button
+          className="btn"
+          title="Swap flow direction"
+          onClick={() =>
+            doc.updateConnection(connection.id, { from: connection.to, to: connection.from })
+          }
+        >
+          ⇄ Reverse
+        </button>
+        <button className="btn btn-danger" onClick={deleteSelected} title="Del">
+          Delete
+        </button>
+      </div>
+    </>
+  )
+}
+
 export function PropertiesPanel(): React.JSX.Element {
   const selectedIds = useUiStore((s) => s.selectedIds)
   const node = useDocumentStore((s) =>
     selectedIds.length === 1 ? s.nodes.find((n) => n.id === selectedIds[0]) : undefined
+  )
+  const connection = useDocumentStore((s) =>
+    selectedIds.length === 1 && !node
+      ? s.connections.find((c) => c.id === selectedIds[0])
+      : undefined
   )
 
   return (
@@ -150,6 +219,8 @@ export function PropertiesPanel(): React.JSX.Element {
       <div className="panel-title">Properties</div>
       {node ? (
         <NodeProperties key={node.id} node={node} />
+      ) : connection ? (
+        <ConnectionProperties key={connection.id} connection={connection} />
       ) : selectedIds.length > 1 ? (
         <div className="panel-hint">{selectedIds.length} objects selected</div>
       ) : (
