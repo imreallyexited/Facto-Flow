@@ -1,5 +1,6 @@
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import * as THREE from 'three'
+import { useThree } from '@react-three/fiber'
 import { MapControls, OrbitControls, OrthographicCamera, PerspectiveCamera } from '@react-three/drei'
 import { useUiStore } from '../store/uiStore'
 
@@ -9,8 +10,29 @@ import { useUiStore } from '../store/uiStore'
  */
 export function CameraRig(): React.JSX.Element {
   const viewMode = useUiStore((s) => s.viewMode)
+  const resetNonce = useUiStore((s) => s.cameraResetNonce)
   const perspRef = useRef<THREE.PerspectiveCamera>(null)
   const orthoRef = useRef<THREE.OrthographicCamera>(null)
+  const controls = useThree((s) => s.controls) as unknown as {
+    target?: THREE.Vector3
+    update?: () => void
+  } | null
+
+  useEffect(() => {
+    if (resetNonce === 0) return
+    perspRef.current?.position.set(16, 14, 16)
+    perspRef.current?.lookAt(0, 0, 0)
+    const ortho = orthoRef.current
+    if (ortho) {
+      ortho.position.set(0, 200, 0)
+      ortho.zoom = 40
+      ortho.updateProjectionMatrix()
+    }
+    if (controls?.target) {
+      controls.target.set(0, 0, 0)
+      controls.update?.()
+    }
+  }, [resetNonce])
 
   const is2d = viewMode === '2d'
 

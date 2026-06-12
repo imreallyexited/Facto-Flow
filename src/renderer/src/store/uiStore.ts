@@ -15,6 +15,8 @@ interface UiState {
   pendingPolygon: Vec2[] | null
   /** Source node picked by the connect tool, awaiting a target. */
   connectFromId: string | null
+  /** Bumped to ask the camera rig to reset both cameras. */
+  cameraResetNonce: number
   setViewMode: (mode: ViewMode) => void
   toggleViewMode: () => void
   setActiveTool: (tool: ActiveTool) => void
@@ -26,6 +28,7 @@ interface UiState {
   closeDraftPolygon: () => void
   setPendingPolygon: (pts: Vec2[] | null) => void
   setConnectFromId: (id: string | null) => void
+  resetCamera: () => void
 }
 
 export const useUiStore = create<UiState>()((set) => ({
@@ -36,6 +39,7 @@ export const useUiStore = create<UiState>()((set) => ({
   draftPolygon: null,
   pendingPolygon: null,
   connectFromId: null,
+  cameraResetNonce: 0,
 
   setViewMode: (mode) => set({ viewMode: mode }),
   toggleViewMode: () => set((s) => ({ viewMode: s.viewMode === '2d' ? '3d' : '2d' })),
@@ -69,5 +73,6 @@ export const useUiStore = create<UiState>()((set) => ({
     }),
 
   setPendingPolygon: (pts) => set({ pendingPolygon: pts }),
-  setConnectFromId: (id) => set({ connectFromId: id })
+  setConnectFromId: (id) => set({ connectFromId: id }),
+  resetCamera: () => set((s) => ({ cameraResetNonce: s.cameraResetNonce + 1 }))
 }))

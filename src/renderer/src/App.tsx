@@ -7,9 +7,80 @@ import { Viewport } from './scene/Viewport'
 import { useUiStore } from './store/uiStore'
 import { undo, redo } from './store/documentStore'
 import { deleteSelected, duplicateSelected, rotateSelected } from './store/actions'
+import {
+  newDocument,
+  openDocumentDialog,
+  openDocumentPath,
+  saveDocument,
+  saveThenClose
+} from './store/fileStore'
 
 function App(): React.JSX.Element {
   const activeTool = useUiStore((s) => s.activeTool)
+
+  useEffect(() => {
+    const a = window.factoflow
+    if (!a) return
+    const offMenu = a.onMenu((command) => {
+      if (command.startsWith('open-recent:')) {
+        void openDocumentPath(command.slice('open-recent:'.length))
+        return
+      }
+      switch (command) {
+        case 'new':
+          void newDocument()
+          break
+        case 'open':
+          void openDocumentDialog()
+          break
+        case 'save':
+          void saveDocument()
+          break
+        case 'save-as':
+          void saveDocument(true)
+          break
+        case 'save-then-close':
+          void saveThenClose()
+          break
+        case 'undo':
+          undo()
+          break
+        case 'redo':
+          redo()
+          break
+        case 'duplicate':
+          duplicateSelected()
+          break
+        case 'delete':
+          deleteSelected()
+          break
+        case 'toggle-view':
+          useUiStore.getState().toggleViewMode()
+          break
+        case 'reset-camera':
+          useUiStore.getState().resetCamera()
+          break
+        case 'shortcuts':
+          alert(
+            'Keyboard shortcuts\n\n' +
+              'Tab / 2 / 3 — switch 2D/3D\n' +
+              'Ctrl+Z / Ctrl+Y — undo / redo\n' +
+              'Ctrl+D — duplicate\n' +
+              'Delete — delete selection\n' +
+              'R — rotate 90°\n' +
+              'Alt while dragging — bypass grid snap\n' +
+              'Esc — cancel tool / clear selection\n' +
+              'Ctrl+S / Ctrl+Shift+S — save / save as'
+          )
+          break
+      }
+    })
+    const offOpen = a.onOpenPath((path) => void openDocumentPath(path))
+    return () => {
+      offMenu()
+      offOpen()
+    }
+  }, [])
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent): void => {
@@ -35,7 +106,10 @@ function App(): React.JSX.Element {
         return
       }
 
-      if (ctrl && key === 'z' && !e.shiftKey) {
+      if (ctrl && key === 's') {
+        e.preventDefault()
+        void saveDocument(e.shiftKey)
+      } else if (ctrl && key === 'z' && !e.shiftKey) {
         e.preventDefault()
         undo()
       } else if ((ctrl && key === 'y') || (ctrl && e.shiftKey && key === 'z')) {

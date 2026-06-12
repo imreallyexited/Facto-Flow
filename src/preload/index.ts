@@ -1,22 +1,30 @@
-import { contextBridge } from 'electron'
-import { electronAPI } from '@electron-toolkit/preload'
+import { contextBridge, ipcRenderer } from 'electron'
+import { IPC } from '../shared/ipc'
+import type { FactoFlowAPI, MenuCommand } from '../shared/ipc'
 
-// Custom APIs for renderer
-const api = {}
-
-// Use `contextBridge` APIs to expose Electron APIs to
-// renderer only if context isolation is enabled, otherwise
-// just add to the DOM global.
-if (process.contextIsolated) {
-  try {
-    contextBridge.exposeInMainWorld('electron', electronAPI)
-    contextBridge.exposeInMainWorld('api', api)
-  } catch (error) {
-    console.error(error)
+const api: FactoFlowAPI = {
+  openFile: () => ipcRenderer.invoke(IPC.openFile),
+  readFile: (path) => ipcRenderer.invoke(IPC.readFile, path),
+  saveFile: (path, contents) => ipcRenderer.invoke(IPC.saveFile, path, contents),
+  saveFileAs: (defaultName, contents) =>
+    ipcRenderer.invoke(IPC.saveFileAs, defaultName, contents),
+  getRecentFiles: () => ipcRenderer.invoke(IPC.getRecentFiles),
+  confirmUnsaved: () => ipcRenderer.invoke(IPC.confirmUnsaved),
+  setDirty: (dirty) => ipcRenderer.send(IPC.setDirty, dirty),
+  setTitlePath: (path) => ipcRenderer.send(IPC.setTitlePath, path),
+  requestClose: () => ipcRenderer.send(IPC.requestClose),
+  getVersion: () => ipcRenderer.invoke(IPC.getVersion),
+  onMenu: (callback) => {
+    const listener = (_e: Electron.IpcRendererEvent, command: MenuCommand): void =>
+      callback(command)
+    ipcRenderer.on(IPC.menuCommand, listener)
+    return () => ipcRenderer.removeListener(IPC.menuCommand, listener)
+  },
+  onOpenPath: (callback) => {
+    const listener = (_e: Electron.IpcRendererEvent, path: string): void => callback(path)
+    ipcRenderer.on(IPC.openPath, listener)
+    return () => ipcRenderer.removeListener(IPC.openPath, listener)
   }
-} else {
-  // @ts-ignore (define in dts)
-  window.electron = electronAPI
-  // @ts-ignore (define in dts)
-  window.api = api
 }
+
+contextBridge.exposeInMainWorld('factoflow', api)
