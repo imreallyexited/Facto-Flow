@@ -8,6 +8,7 @@ import { useUiStore } from '../store/uiStore'
 import { useDocumentStore, pauseHistory, resumeHistory } from '../store/documentStore'
 import { ParametricMesh } from './ParametricMesh'
 import { PolygonMesh } from './PolygonMesh'
+import { FlatNode2D } from './FlatNode2D'
 
 interface Props {
   node: SceneNode
@@ -20,6 +21,7 @@ const hit = new THREE.Vector3()
 
 export function NodeView({ node }: Props): React.JSX.Element {
   const selected = useUiStore((s) => s.selectedIds.includes(node.id))
+  const is2d = useUiStore((s) => s.viewMode === '2d')
   const [hovered, setHovered] = useState(false)
   useCursor(hovered && useUiStore.getState().activeTool === 'select')
   const get = useThree((s) => s.get)
@@ -118,7 +120,9 @@ export function NodeView({ node }: Props): React.JSX.Element {
       }}
       onPointerOut={() => setHovered(false)}
     >
-      {node.type === 'parametric' ? (
+      {is2d ? (
+        <FlatNode2D node={node} selected={selected} />
+      ) : node.type === 'parametric' ? (
         <ParametricMesh node={node} selected={selected} />
       ) : (
         <PolygonMesh node={node} selected={selected} />
