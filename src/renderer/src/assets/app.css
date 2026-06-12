@@ -164,6 +164,41 @@ button {
   line-height: 1.5;
 }
 
+/* ---------- Palette ---------- */
+
+.palette-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0 8px;
+}
+
+.palette-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  color: var(--text);
+  text-align: left;
+  transition: background 0.12s;
+}
+
+.palette-item:hover {
+  background: var(--bg-panel-raised);
+}
+
+.shape-icon {
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.shape-icon-wide {
+  height: 9px;
+}
+
 /* ---------- Viewport ---------- */
 
 .viewport-wrap {
