@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { useFrame } from '@react-three/fiber'
+import { useFrame, useThree } from '@react-three/fiber'
 
 /**
  * Mutable, non-reactive view-center (where the user is currently looking on
@@ -8,6 +8,10 @@ import { useFrame } from '@react-three/fiber'
 export const viewCenter = new THREE.Vector3()
 
 export function ViewCenterTracker(): null {
+  const get = useThree((s) => s.get)
+  if (import.meta.env.DEV) {
+    ;(window as unknown as Record<string, unknown>).__three = get
+  }
   useFrame(({ camera, controls }) => {
     const target = (controls as { target?: THREE.Vector3 } | null)?.target
     if (target) {

@@ -1,6 +1,7 @@
 import { Canvas } from '@react-three/fiber'
 import { Grid } from '@react-three/drei'
 import { CameraRig } from './CameraRig'
+import { DimensionLayer } from './DimensionLayer'
 import { NodeView } from './NodeView'
 import { PolygonDraftLayer } from './PolygonDraftLayer'
 import { ViewCenterTracker } from './viewCenter'
@@ -53,6 +54,7 @@ export function Viewport(): React.JSX.Element {
         <NodeView key={node.id} node={node} />
       ))}
       <PolygonDraftLayer />
+      <DimensionLayer />
     </Canvas>
   )
 }
