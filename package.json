@@ -5,6 +5,7 @@
   "main": "./out/main/index.js",
   "author": "ImRea",
   "license": "MIT",
+  "repository": "github:imreallyexited/Facto-Flow",
   "scripts": {
     "format": "prettier --write .",
     "lint": "eslint --cache .",
