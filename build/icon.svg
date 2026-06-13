@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2b3240"/>
+      <stop offset="1" stop-color="#1d222c"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="256" height="256" rx="52" fill="url(#bg)"/>
+  <!-- sawtooth factory silhouette -->
+  <path d="M44 168 L44 96 L92 124 L92 96 L140 124 L140 96 L188 124 L188 72 L212 72 L212 168 Z" fill="#4f8ef7"/>
+  <!-- flow arrow -->
+  <line x1="52" y1="200" x2="178" y2="200" stroke="#e8eef7" stroke-width="10" stroke-linecap="round"/>
+  <path d="M212 200 L178 183 L178 217 Z" fill="#e8eef7"/>
+</svg>

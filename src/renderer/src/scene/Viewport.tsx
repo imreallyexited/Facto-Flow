@@ -27,6 +27,7 @@ export function Viewport(): React.JSX.Element {
   return (
     <Canvas
       dpr={[1, 2]}
+      frameloop="demand"
       onPointerMissed={(e) => {
         if (e.type === 'pointerdown' || e.type === 'click') {
           useUiStore.getState().clearSelection()

@@ -14,6 +14,9 @@ const api: FactoFlowAPI = {
   setTitlePath: (path) => ipcRenderer.send(IPC.setTitlePath, path),
   requestClose: () => ipcRenderer.send(IPC.requestClose),
   getVersion: () => ipcRenderer.invoke(IPC.getVersion),
+  autosaveWrite: (contents) => ipcRenderer.invoke(IPC.autosaveWrite, contents),
+  autosaveRead: () => ipcRenderer.invoke(IPC.autosaveRead),
+  autosaveClear: () => ipcRenderer.invoke(IPC.autosaveClear),
   onMenu: (callback) => {
     const listener = (_e: Electron.IpcRendererEvent, command: MenuCommand): void =>
       callback(command)

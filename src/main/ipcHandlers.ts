@@ -1,6 +1,6 @@
 import { BrowserWindow, app, dialog, ipcMain } from 'electron'
-import { readFile, writeFile } from 'fs/promises'
-import { basename } from 'path'
+import { readFile, rm, writeFile } from 'fs/promises'
+import { basename, join } from 'path'
 import { IPC } from '../shared/ipc'
 import type { UnsavedChoice } from '../shared/ipc'
 import { addRecentFile, getRecentFiles } from './recentFiles'
@@ -82,6 +82,28 @@ export function registerIpcHandlers(getWindow: () => BrowserWindow | null): void
   })
 
   ipcMain.handle(IPC.getVersion, () => app.getVersion())
+
+  const autosavePath = (): string => join(app.getPath('userData'), 'autosave.fflow')
+
+  ipcMain.handle(IPC.autosaveWrite, async (_e, contents: string) => {
+    await writeFile(autosavePath(), contents, 'utf-8')
+  })
+
+  ipcMain.handle(IPC.autosaveRead, async () => {
+    try {
+      return await readFile(autosavePath(), 'utf-8')
+    } catch {
+      return null
+    }
+  })
+
+  ipcMain.handle(IPC.autosaveClear, async () => {
+    try {
+      await rm(autosavePath())
+    } catch {
+      // nothing to clear
+    }
+  })
 
   ipcMain.on(IPC.setDirty, (_e, dirty: boolean) => {
     windowState.dirty = dirty

@@ -18,6 +18,7 @@ function markClean(path: string | null): void {
   useFileStore.setState({ currentFilePath: path, dirty: false })
   api()?.setDirty(false)
   api()?.setTitlePath(path)
+  void api()?.autosaveClear()
 }
 
 function markDirty(): void {
@@ -116,6 +117,38 @@ function loadFromJson(json: string, path: string): void {
 export async function saveThenClose(): Promise<void> {
   const saved = await saveDocument()
   if (saved) api()?.requestClose()
+}
+
+const AUTOSAVE_INTERVAL_MS = 120_000
+let autosaveTimer: ReturnType<typeof setInterval> | null = null
+
+/** Restores a crashed session's autosave (if any) and starts the autosave loop. */
+export async function initAutosave(): Promise<void> {
+  const a = api()
+  if (!a) return
+
+  try {
+    const contents = await a.autosaveRead()
+    if (contents) {
+      await a.autosaveClear()
+      if (confirm('FactoFlow found unsaved work from your last session.\n\nRestore it?')) {
+        const doc = parseDocument(contents)
+        useDocumentStore.getState().loadDocument(doc)
+        useFileStore.setState({ currentFilePath: null, dirty: true })
+        a.setDirty(true)
+        a.setTitlePath(null)
+      }
+    }
+  } catch {
+    // corrupted autosave — ignore
+  }
+
+  if (autosaveTimer) clearInterval(autosaveTimer)
+  autosaveTimer = setInterval(() => {
+    if (!useFileStore.getState().dirty) return
+    const doc = useDocumentStore.getState().buildDocument('autosave')
+    void api()?.autosaveWrite(serializeDocument(doc))
+  }, AUTOSAVE_INTERVAL_MS)
 }
 
 // Anything that touches the undoable document slices marks the file dirty.

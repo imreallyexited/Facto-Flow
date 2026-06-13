@@ -12,7 +12,10 @@ export const IPC = {
   requestClose: 'app:request-close',
   getVersion: 'app:version',
   menuCommand: 'menu:command',
-  openPath: 'file:open-path'
+  openPath: 'file:open-path',
+  autosaveWrite: 'autosave:write',
+  autosaveRead: 'autosave:read',
+  autosaveClear: 'autosave:clear'
 } as const
 
 export type MenuCommand =
@@ -48,6 +51,9 @@ export interface FactoFlowAPI {
   setTitlePath(path: string | null): void
   requestClose(): void
   getVersion(): Promise<string>
+  autosaveWrite(contents: string): Promise<void>
+  autosaveRead(): Promise<string | null>
+  autosaveClear(): Promise<void>
   onMenu(callback: (command: MenuCommand) => void): () => void
   onOpenPath(callback: (path: string) => void): () => void
 }

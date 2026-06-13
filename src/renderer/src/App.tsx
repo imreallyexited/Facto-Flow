@@ -4,10 +4,12 @@ import { PalettePanel } from './ui/PalettePanel'
 import { PropertiesPanel } from './ui/PropertiesPanel'
 import { HeightDialog } from './ui/HeightDialog'
 import { Viewport } from './scene/Viewport'
+import { ViewportErrorBoundary } from './ui/ViewportErrorBoundary'
 import { useUiStore } from './store/uiStore'
-import { undo, redo } from './store/documentStore'
+import { useDocumentStore, undo, redo } from './store/documentStore'
 import { deleteSelected, duplicateSelected, rotateSelected } from './store/actions'
 import {
+  initAutosave,
   newDocument,
   openDocumentDialog,
   openDocumentPath,
@@ -15,8 +17,48 @@ import {
   saveThenClose
 } from './store/fileStore'
 
+function ViewportHint(): React.JSX.Element | null {
+  const activeTool = useUiStore((s) => s.activeTool)
+  const drafting = useUiStore((s) => (s.draftPolygon?.length ?? 0) > 0)
+  const connecting = useUiStore((s) => s.connectFromId !== null)
+  const empty = useDocumentStore((s) => s.nodes.length === 0)
+
+  if (activeTool === 'draw-polygon') {
+    return (
+      <div className="viewport-hint">
+        {drafting
+          ? 'Click to add corners — click the first point or press Enter to close, Backspace to undo a corner, Esc to cancel'
+          : 'Click on the floor to place the first corner of your shape'}
+      </div>
+    )
+  }
+  if (activeTool === 'connect') {
+    return (
+      <div className="viewport-hint">
+        {connecting ? 'Now click the target machine' : 'Click the source machine of the flow'}
+      </div>
+    )
+  }
+  if (empty) {
+    return (
+      <div className="viewport-empty">
+        <div className="viewport-empty-title">Empty floor</div>
+        <div>Click a shape in the left panel to place it,</div>
+        <div>
+          or use <b>Draw Shape</b> to draw a custom footprint.
+        </div>
+      </div>
+    )
+  }
+  return null
+}
+
 function App(): React.JSX.Element {
   const activeTool = useUiStore((s) => s.activeTool)
+
+  useEffect(() => {
+    void initAutosave()
+  }, [])
 
   useEffect(() => {
     const a = window.factoflow
@@ -144,7 +186,10 @@ function App(): React.JSX.Element {
       <div className="app-main">
         <PalettePanel />
         <div className={`viewport-wrap ${activeTool !== 'select' ? 'crosshair' : ''}`}>
-          <Viewport />
+          <ViewportErrorBoundary>
+            <Viewport />
+          </ViewportErrorBoundary>
+          <ViewportHint />
         </div>
         <PropertiesPanel />
       </div>
