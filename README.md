@@ -1,4 +1,4 @@
-# FactoFlow (ALPHA VERSION)
+# FactoFlow (Demo Version)
 
 **FactoFlow** is a standalone desktop app for digitizing factory production lines — design your plant layout in 2D, walk through it in 3D, and document the flow between machines. Still in-dev, contributions are possible.
 
