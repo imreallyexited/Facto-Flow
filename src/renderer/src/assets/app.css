@@ -71,11 +71,21 @@ button {
 }
 
 .toolbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   font-size: 15px;
   font-weight: 600;
   letter-spacing: 0.3px;
   color: var(--accent);
   margin-right: 8px;
+}
+
+.toolbar-logo {
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  display: block;
 }
 
 .toolbar-group {

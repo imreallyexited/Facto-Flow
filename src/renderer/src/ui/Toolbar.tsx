@@ -2,6 +2,7 @@ import { useUiStore } from '../store/uiStore'
 import type { ActiveTool } from '../store/uiStore'
 import { useDocumentStore } from '../store/documentStore'
 import type { ShowDimensions } from '@shared/document'
+import logoUrl from '../assets/logo.png'
 
 const DIM_CYCLE: Record<ShowDimensions, ShowDimensions> = {
   selected: 'always',
@@ -10,9 +11,9 @@ const DIM_CYCLE: Record<ShowDimensions, ShowDimensions> = {
 }
 
 const DIM_LABEL: Record<ShowDimensions, string> = {
-  selected: 'Dims: Selected',
-  always: 'Dims: All',
-  never: 'Dims: Off'
+  selected: 'Dimensions: Selected',
+  always: 'Dimensions: All',
+  never: 'Dimensions: Off'
 }
 
 const TOOLS: { id: ActiveTool; label: string; title: string }[] = [
@@ -31,7 +32,10 @@ export function Toolbar(): React.JSX.Element {
 
   return (
     <div className="toolbar">
-      <div className="toolbar-brand">FactoFlow</div>
+      <div className="toolbar-brand">
+        <img className="toolbar-logo" src={logoUrl} alt="FactoFlow logo" />
+        <span>FactoFlow</span>
+      </div>
 
       <div className="toolbar-group">
         {TOOLS.map((tool) => (

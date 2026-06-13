@@ -30,6 +30,8 @@ fileAssociations:
   - ext: fflow
     name: FactoFlow Project
     description: FactoFlow factory layout project
+    icon: build/icon.ico
+    role: Editor
 npmRebuild: false
 publish:
   provider: github

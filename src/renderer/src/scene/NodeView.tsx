@@ -48,9 +48,6 @@ export function NodeView({ node }: Props): React.JSX.Element {
 
   const onPointerDown = (e: ThreeEvent<PointerEvent>): void => {
     const ui = useUiStore.getState()
-    if (import.meta.env.DEV) {
-      console.log('[NodeView] pointerdown', node.name, 'tool=', ui.activeTool, 'button=', e.button)
-    }
     if (e.button !== 0) return
 
     if (ui.activeTool === 'connect') {

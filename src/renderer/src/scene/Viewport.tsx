@@ -1,6 +1,7 @@
 import { Canvas } from '@react-three/fiber'
 import { Grid } from '@react-three/drei'
 import { CameraRig } from './CameraRig'
+import { FrameInvalidator } from './FrameInvalidator'
 import { ConnectDraftLayer } from './ConnectDraftLayer'
 import { ConnectionsLayer } from './ConnectionArrow'
 import { DimensionLayer } from './DimensionLayer'
@@ -36,6 +37,7 @@ export function Viewport(): React.JSX.Element {
     >
       <color attach="background" args={[is2d ? COLORS.bg2d : COLORS.bg3d]} />
       <CameraRig />
+      <FrameInvalidator />
       <ViewCenterTracker />
       <ambientLight intensity={0.9} />
       <directionalLight position={[12, 24, 8]} intensity={1.6} />

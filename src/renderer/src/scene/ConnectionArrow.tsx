@@ -15,6 +15,7 @@ const SELECT_COLOR = '#2f6fe0'
 const LINE_Y = 0.03
 const HEAD_LEN = 0.42
 const HEAD_HALF = 0.17
+const CONE_LEN = 0.5
 
 interface Props {
   connection: Connection
@@ -180,23 +181,26 @@ function Arrow3D({ connection, fromNode, toNode, selected }: ArrowProps): React.
   const { a, b } = getArrowEndpoints(fromNode, toNode)
   const ha = getNodeHeight(fromNode)
   const hb = getNodeHeight(toNode)
-  const apexY = Math.max(ha, hb) + 0.8
   const color = selected ? SELECT_COLOR : (connection.color ?? COLOR_3D)
 
-  const { tube, conePos, coneQuat, apex } = useMemo(() => {
+  const { tube, conePos, coneQuat, mid } = useMemo(() => {
+    // Straight segment between the two machines (no arc), ending in an arrowhead.
     const start = new THREE.Vector3(a.x, ha * 0.6, a.z)
     const end = new THREE.Vector3(b.x, hb * 0.6, b.z)
-    const mid = new THREE.Vector3((start.x + end.x) / 2, apexY, (start.z + end.z) / 2)
-    const curve = new THREE.QuadraticBezierCurve3(start, mid, end)
-    const tube = new THREE.TubeGeometry(curve, 36, 0.05, 10, false)
-    const tangent = curve.getTangent(1).normalize()
+    const tangent = end.clone().sub(start).normalize()
+    // Shaft stops where the arrowhead begins so it doesn't poke through the cone.
+    const shaftEnd = end.clone().sub(tangent.clone().multiplyScalar(CONE_LEN))
+    const curve = new THREE.LineCurve3(start, shaftEnd)
+    const tube = new THREE.TubeGeometry(curve, 1, 0.05, 8, false)
     const coneQuat = new THREE.Quaternion().setFromUnitVectors(
       new THREE.Vector3(0, 1, 0),
       tangent
     )
-    const conePos = end.clone().sub(tangent.clone().multiplyScalar(0.22))
-    return { tube, conePos, coneQuat, apex: curve.getPoint(0.5) }
-  }, [a.x, a.z, b.x, b.z, ha, hb, apexY])
+    // Cone centre so its tip lands exactly on the (gapped) endpoint.
+    const conePos = end.clone().sub(tangent.clone().multiplyScalar(CONE_LEN / 2))
+    const mid = start.clone().add(end).multiplyScalar(0.5)
+    return { tube, conePos, coneQuat, mid }
+  }, [a.x, a.z, b.x, b.z, ha, hb])
 
   useEffect(() => () => tube.dispose(), [tube])
 
@@ -211,7 +215,7 @@ function Arrow3D({ connection, fromNode, toNode, selected }: ArrowProps): React.
         />
       </mesh>
       <mesh position={conePos} quaternion={coneQuat} onPointerDown={onPointerDown}>
-        <coneGeometry args={[0.14, 0.45, 16]} />
+        <coneGeometry args={[0.18, CONE_LEN, 18]} />
         <meshStandardMaterial
           color={color}
           emissive={selected ? SELECT_COLOR : '#000000'}
@@ -221,7 +225,7 @@ function Arrow3D({ connection, fromNode, toNode, selected }: ArrowProps): React.
       </mesh>
       <ArrowLabel
         connection={connection}
-        position={[apex.x, apex.y + 0.25, apex.z]}
+        position={[mid.x, mid.y + 0.35, mid.z]}
         billboard
         color={selected ? '#9cc0ff' : '#e8ecf1'}
         outline="#22262c"

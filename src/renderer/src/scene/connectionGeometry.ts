@@ -32,12 +32,27 @@ export interface ArrowEndpoints {
   b: Vec2
 }
 
+/** Small clearance so arrows don't touch the machines they connect. */
+const ARROW_GAP = 0.3
+
 /** Both arrow endpoints for a connection between two nodes ('auto' anchoring). */
 export function getArrowEndpoints(from: SceneNode, to: SceneNode): ArrowEndpoints {
   const ca = { x: from.transform.position.x, z: from.transform.position.z }
   const cb = { x: to.transform.position.x, z: to.transform.position.z }
+  const a = clipToPerimeter(ca, worldHalfExtents(from), cb)
+  const b = clipToPerimeter(cb, worldHalfExtents(to), ca)
+
+  // Pull both ends inward along the segment so a gap is left at each machine.
+  const dx = b.x - a.x
+  const dz = b.z - a.z
+  const len = Math.hypot(dx, dz)
+  if (len < 0.0001) return { a, b }
+  const gap = Math.min(ARROW_GAP, (len - 0.05) / 2)
+  if (gap <= 0) return { a, b }
+  const ux = dx / len
+  const uz = dz / len
   return {
-    a: clipToPerimeter(ca, worldHalfExtents(from), cb),
-    b: clipToPerimeter(cb, worldHalfExtents(to), ca)
+    a: { x: a.x + ux * gap, z: a.z + uz * gap },
+    b: { x: b.x - ux * gap, z: b.z - uz * gap }
   }
 }
